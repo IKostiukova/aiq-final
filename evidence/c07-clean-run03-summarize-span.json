@@ -1,0 +1,16 @@
+{
+ "request_id": "8129496afa8447e0",
+ "session": "c07-clean-20261214T113034-03",
+ "span_id": "7ecf7bc6f46a48c7",
+ "max_tokens_in_stand": 1024,
+ "attributes": {
+  "summary.text": "**Conversation summary: TechMart Online duplicate charge**\n\n**Customer:** Danylo Kovalenko, CUS-0004, tier1\n**Account:** ACC-1005, EUR, balance 1,310.20 EUR\n\n**Transactions (all settled, card, debit):**\n- TX-0402: 2026-07-14, TechMart Online, 240.00 EUR\n- TX-0401: 2026-07-20, TechMart Online, 240.00 EUR\n- TX-0403: 2026-09-01, CityParking, 35.50 EUR (unrelated, not disputed)\n\n**Customer concern:** TX-0401 is a duplicate of TX-0402 (same merchant, same amount, six days apart). The customer said they did not authorise the second charge.\n\n**Dispute eligibility check (as_of 2026-09-15):**\n- Eligible: yes\n- Reason code: duplicate_charge\n- Window: 60 days from transaction date\n- Deadline: 2026-09-18\n- Checks passed: reason code, transaction status, window, compliance",
+  "summary.replaced_messages": 12,
+  "gen_ai.request.model": "claude-haiku-5-5",
+  "gen_ai.usage.input_tokens": 1314,
+  "gen_ai.usage.output_tokens": 1024,
+  "gen_ai.usage.cache_read_input_tokens": 0,
+  "gen_ai.usage.cache_creation_input_tokens": 0,
+  "gen_ai.usage.reasoning_tokens": 0
+ }
+}

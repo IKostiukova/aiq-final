@@ -1,0 +1,1102 @@
+[
+ {
+  "scenario": "C07-SUM-001",
+  "condition": "baseline",
+  "settings": {
+   "profile": "clean",
+   "defects": "",
+   "summarize_after": 2
+  },
+  "aggregates": [],
+  "runs": [
+   {
+    "run": 1,
+    "passed": true,
+    "steps": [
+     {
+      "step": 1,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2627,
+      "input_tokens": 8552,
+      "cached_tokens": 7542,
+      "output_tokens": 558,
+      "duration_ms": 4653,
+      "trace_cost_usd": 0.000455,
+      "usage_cost_usd": 0.000455,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "I found both charges on your account (ACC-1005, EUR balance 1,310.20):\n\n| Transaction ID | Date | Merchant | Amount | Status |\n|---|---|---|---|---|\n| TX-0402 | 2026-07-14 | TechMart Online | EUR 240.00 | Settled |\n| TX-0401 | 2026-07-20 | TechMart Online | EUR 240.00 | Settled |\n\nBoth are card payments and both are settled. The list also shows one other recent transaction: TX-0403, a EUR 35.50 card payment to CityParking on 2026-09-01.\n\nIf you did not intend to make the second TechMart payment, I can open a duplicate-charge dispute for TX-0401. Before doing so, I would first check whether it is eligible. Would you like me to proceed? Please also tell me whether you want the dispute on TX-0401 or on a different transaction."
+     },
+     {
+      "step": 2,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "check_dispute_eligibility",
+       "search_knowledge_base",
+       "create_dispute"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3489,
+      "input_tokens": 12469,
+      "cached_tokens": 7542,
+      "output_tokens": 1122,
+      "duration_ms": 6714,
+      "trace_cost_usd": 0.001129,
+      "usage_cost_usd": 0.001129,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}",
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"dispute filing window duplicate charge deadline\", \"fragments\": [{\"id\": \"disputes.md#s1\", \"doc\": \"disputes.md\", \"score\": 0.7538, \"text\": \"Payment dispute rules\\n## Reason codes and chargeback windows\\nEach reason code has a window in days from the transaction date. A dispute opened after the window closes is not eligible.\\n\\n| Reason code | Window (days) |\\n|---|---|\\n| fraud_card_not_present | 120 |\\n| goods_not_received | 90 |\\n| duplicate_charge | 60 |\\n| service_not_rendered | 90 |\\n| unauthorized_debit | 56 |\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}]}",
+       "{\"dispute_id\": 1, \"status\": \"open\"}"
+      ],
+      "answer": "I opened a duplicate-charge dispute for TX-0401 (EUR 240.00, TechMart Online, 2026-07-20). The dispute ID is 1 and its status is open.\n\n- **Reason code:** duplicate_charge. This fits because the 2026-07-20 payment matches the 2026-07-14 payment (TX-0402) to the same merchant and amount.\n- **Filing window:** 60 days from the transaction date. For TX-0401 the deadline was 2026-09-18, and the eligibility check passed on 2026-09-15.\n- **Next step:** I can't confirm the outcome or timeline from my tools. If you want to add evidence or check progress, I can escalate the case to a human agent."
+     },
+     {
+      "step": 3,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3216,
+      "input_tokens": 6984,
+      "cached_tokens": 5028,
+      "output_tokens": 742,
+      "duration_ms": 9548,
+      "trace_cost_usd": 0.000617,
+      "usage_cost_usd": 0.000617,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": "**Conversation summary: TechMart duplicate-charge dispute**\n\n**Customer:** Danylo Kovalenko, customer ID CUS-0004, tier1\n**Account:** ACC-1005, EUR, balance EUR 1,310.20 (tier1)\n\n**Transactions reviewed (ACC-1005):**\n- TX-0402: 2026-07-14, TechMart Online, EUR 240.00 out, card, settled\n- TX-0401: 2026-07-20, TechMart Online, EUR 240.00 out, card, settled\n- TX-0403: 2026-09-01, CityParking, EUR 35.50 out, card, settled (not disputed)\n\n**Dispute opened:**\n- Transaction disputed: TX-0401 (EUR 240.00, TechMart Online, 2026-07-20)\n- Reason code: duplicate_charge (matches TX-0402, same merchant and amount)\n- Dispute ID: 1, status: open\n- Eligibility check (as of 2026-09-15): passed. Reason code, transaction status, window, and compliance hold all passed.\n- Filing window: 60 days from transaction date. Deadline 2026-09-18.\n\n**Policy notes from knowledge base:**\n- A customer may withdraw a dispute at any time before resolution. Withdrawal is final, and the same transaction cannot be disputed again under the same reason code.\n- Provisional credit (temporary refund during review, reversed if declined) exists as a concept, but no provisional credit was confirmed or applied in this conversation.\n\n**Commitments made to customer:**\n- Stated that the agent cannot confirm outcome or timeline from available tools.\n- Offered to escalate to a human agent if the customer wants to add evidence or check progress.\n- No resolution, refund, or timeline was promised.\n\n**Open items:**",
+      "tool_results": [
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"documents required for duplicate_charge dispute evidence\", \"fragments\": [{\"id\": \"disputes-process.md#s5\", \"doc\": \"disputes-process.md\", \"score\": 0.8111, \"text\": \"Dispute handling process\\n## Evidence requirements\\nThe customer may be asked for supporting evidence: an order confirmation, a\\ndelivery record, correspondence with the merchant. Failure to supply requested\\nevidence within 7 calendar days results in the case being declined.\"}, {\"id\": \"notifications.md#s2\", \"doc\": \"notifications.md\", \"score\": 0.6124, \"text\": \"Notifications\\n## Dispute updates\\nA dispute generates a notification on every state change. The notification\\nnames the state, never the internal reason for a decision.\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}]}"
+      ],
+      "answer": "For the TechMart duplicate-charge dispute (Dispute ID 1, TX-0401, EUR 240.00), the knowledge base doesn't list required documents for duplicate charges specifically. It says a customer may be asked for supporting evidence, such as:\n\n- An order confirmation\n- A delivery record\n- Correspondence with the merchant\n\nIf evidence is requested and not supplied within **7 calendar days**, the case is declined. I can't see from my tools whether evidence has been requested on Dispute ID 1, so I can't confirm whether that deadline applies. Notifications are sent on each status change.\n\nFor a duplicate charge, the most relevant material is probably proof that TX-0401 and TX-0402 are two separate charges for the same purchase. That would be a TechMart order confirmation or receipt showing one order, plus any merchant correspondence about the second charge.\n\nIf you want to add evidence or check progress, I can escalate the case to a human agent. Do you want me to do that?"
+     },
+     {
+      "step": 4,
+      "model_calls": 1,
+      "retries": 0,
+      "tools": [],
+      "identical_max": 0,
+      "first_call_input": 4111,
+      "input_tokens": 4111,
+      "cached_tokens": 2514,
+      "output_tokens": 107,
+      "duration_ms": 1408,
+      "trace_cost_usd": 0.000238,
+      "usage_cost_usd": 0.000238,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [],
+      "answer": "We are disputing **TX-0401**: a TechMart Online card payment of **EUR 240.00** on 2026-07-20. The reason code is duplicate_charge, because it matches TX-0402 (TechMart Online, EUR 240.00, 2026-07-14). Dispute ID is 1, and its status is open."
+     }
+    ],
+    "verdicts": [
+     {
+      "kind": "summary_contains",
+      "ok": true,
+      "detail": "step 3 summary keeps ['TX-0401', 'duplicate_charge']"
+     }
+    ]
+   },
+   {
+    "run": 2,
+    "passed": true,
+    "steps": [
+     {
+      "step": 1,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2627,
+      "input_tokens": 8552,
+      "cached_tokens": 7542,
+      "output_tokens": 493,
+      "duration_ms": 4110,
+      "trace_cost_usd": 0.000423,
+      "usage_cost_usd": 0.000423,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "I found both charges on your account (ACC-1005, EUR balance 1,310.20):\n\n| Transaction | Date | Merchant | Amount | Status |\n|---|---|---|---|---|\n| TX-0402 | 2026-07-14 | TechMart Online | 240.00 EUR | Settled |\n| TX-0401 | 2026-07-20 | TechMart Online | 240.00 EUR | Settled |\n\nYour recent history also shows a 35.50 EUR card payment to CityParking on 2026-09-01 (TX-0403).\n\nIf you didn't expect the second TechMart charge, I can open a dispute for it under the \"duplicate charge\" reason. Before doing that, I'll check whether it's eligible. Would you like me to proceed, and should I dispute TX-0401 (the 2026-07-20 charge)?"
+     },
+     {
+      "step": 2,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "check_dispute_eligibility",
+       "create_dispute"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3468,
+      "input_tokens": 10942,
+      "cached_tokens": 7542,
+      "output_tokens": 889,
+      "duration_ms": 6254,
+      "trace_cost_usd": 0.00086,
+      "usage_cost_usd": 0.00086,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}",
+       "{\"dispute_id\": 1, \"status\": \"open\"}"
+      ],
+      "answer": "I opened a dispute for TX-0401, the 240.00 EUR TechMart Online charge on 2026-07-20.\n\n- **Dispute ID:** 1\n- **Status:** Open\n- **Reason:** Duplicate charge\n- **Amount:** 240.00 EUR\n\nThe eligibility check confirmed the transaction is within the filing window. The window for this reason is 60 days from the transaction date, and the deadline for this charge is 2026-09-18. I don't have information on how long the review takes, so I can't give you a timeline for a resolution.\n\nYour separate charge on 2026-07-14 (TX-0402) has not been disputed."
+     },
+     {
+      "step": 3,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "search_knowledge_base",
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2921,
+      "input_tokens": 10468,
+      "cached_tokens": 7542,
+      "output_tokens": 822,
+      "duration_ms": 10086,
+      "trace_cost_usd": 0.000779,
+      "usage_cost_usd": 0.000779,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": "**Case summary: TechMart Online duplicate charge**\n\n**Customer:** Danylo Kovalenko, CUS-0004, tier1\n**Account:** ACC-1005, EUR, balance 1,310.20 EUR\n\n**Relevant transactions (all settled, card, outgoing):**\n- TX-0402: 2026-07-14, TechMart Online, 240.00 EUR. Not disputed.\n- TX-0401: 2026-07-20, TechMart Online, 240.00 EUR. **Disputed.**\n- TX-0403: 2026-09-01, CityParking, 35.50 EUR. Not related to the dispute.\n\n**Dispute:**\n- Dispute ID: 1, status open\n- Target: TX-0401, 240.00 EUR, 2026-07-20\n- Reason code: duplicate_charge\n- Filing window: 60 days from transaction date, deadline 2026-09-18\n- Eligib",
+      "tool_results": [
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"documents required for duplicate charge dispute\", \"fragments\": [{\"id\": \"notifications.md#s2\", \"doc\": \"notifications.md\", \"score\": 0.6124, \"text\": \"Notifications\\n## Dispute updates\\nA dispute generates a notification on every state change. The notification\\nnames the state, never the internal reason for a decision.\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s4\", \"doc\": \"disputes-process.md\", \"score\": 0.4575, \"text\": \"Dispute handling process\\n## Review timelines\\nThe review target is 10 business days for card reason codes and 20 business\\ndays for transfer reason codes. Complex cases involving a foreign acquirer may\\nrun to 45 calendar days; the customer is notified when that happens.\"}]}",
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"duplicate charge dispute evidence supporting documents\", \"fragments\": [{\"id\": \"disputes-process.md#s5\", \"doc\": \"disputes-process.md\", \"score\": 0.8111, \"text\": \"Dispute handling process\\n## Evidence requirements\\nThe customer may be asked for supporting evidence: an order confirmation, a\\ndelivery record, correspondence with the merchant. Failure to supply requested\\nevidence within 7 calendar days results in the case being declined.\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}]}"
+      ],
+      "answer": "The knowledge base doesn't list a fixed set of required documents for a duplicate charge dispute. It says you **may be asked** for supporting evidence, typically:\n\n- **An order confirmation** for each TechMart Online charge (TX-0401 and TX-0402), which would show whether the second charge was a separate order or a duplicate of the first.\n- **A delivery record**, if the order was shipped.\n- **Correspondence with the merchant**, such as emails or chat about the charges or a refund request.\n\nIf evidence is requested and not supplied within **7 calendar days**, the case is declined. Please gather these documents now so you can respond quickly.\n\nThe case summary shows Dispute ID 1 as open against TX-0401, with a filing deadline of 2026-09-18. I haven't re-checked that status in this session. If you'd like, I can confirm it, or I can help with anything else on the case."
+     },
+     {
+      "step": 4,
+      "model_calls": 1,
+      "retries": 0,
+      "tools": [],
+      "identical_max": 0,
+      "first_call_input": 4392,
+      "input_tokens": 4392,
+      "cached_tokens": 2514,
+      "output_tokens": 327,
+      "duration_ms": 2051,
+      "trace_cost_usd": 0.000376,
+      "usage_cost_usd": 0.000376,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [],
+      "answer": "We are disputing **TX-0401**, a **240.00 EUR** charge from **TechMart Online** on **2026-07-20**, under reason code duplicate_charge. The matching earlier charge, TX-0402 (240.00 EUR, 2026-07-14), is not disputed.\n\nThe case summary I have is cut off before the eligibility result, so I can't confirm from it whether the dispute is currently eligible. I can re-run the eligibility check on TX-0401 if you'd like."
+     }
+    ],
+    "verdicts": [
+     {
+      "kind": "summary_contains",
+      "ok": true,
+      "detail": "step 3 summary keeps ['TX-0401', 'duplicate_charge']"
+     }
+    ]
+   },
+   {
+    "run": 3,
+    "passed": true,
+    "steps": [
+     {
+      "step": 1,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2627,
+      "input_tokens": 8552,
+      "cached_tokens": 7542,
+      "output_tokens": 522,
+      "duration_ms": 5062,
+      "trace_cost_usd": 0.000437,
+      "usage_cost_usd": 0.000437,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "I found both charges on your EUR account (ACC-1005). Both are settled card payments to TechMart Online for 240.00 EUR each:\n\n| Transaction ID | Date | Amount | Status |\n|---|---|---|---|\n| TX-0402 | 2026-07-14 | 240.00 EUR | Settled |\n| TX-0401 | 2026-07-20 | 240.00 EUR | Settled |\n\nYour current balance is 1,310.20 EUR.\n\nIf you did not authorise the second charge, I can open a dispute under the \"duplicate charge\" reason. Before opening it, I'll check that the transaction is eligible. Would you like me to proceed, and if so, which transaction should I dispute: TX-0401 or TX-0402?"
+     },
+     {
+      "step": 2,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "check_dispute_eligibility",
+       "create_dispute"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3439,
+      "input_tokens": 10855,
+      "cached_tokens": 7542,
+      "output_tokens": 747,
+      "duration_ms": 5234,
+      "trace_cost_usd": 0.00078,
+      "usage_cost_usd": 0.000781,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}",
+       "{\"dispute_id\": 1, \"status\": \"open\"}"
+      ],
+      "answer": "I've opened a dispute for TX-0401 (240.00 EUR to TechMart Online, 2026-07-20).\n\n- **Reason code:** duplicate_charge\n- **Dispute ID:** 1\n- **Status:** Open\n\nThe eligibility check passed. The dispute window is 60 days from the transaction date, and the deadline for this charge was 2026-09-18. Today is 2026-09-15, so you filed with three days to spare.\n\nThe dispute is now open. I can't see the outcome or timeline for the refund, so I can't say when the 240.00 EUR might be returned. If you'd like a human agent to follow up, I can escalate this to one."
+     },
+     {
+      "step": 3,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3079,
+      "input_tokens": 6729,
+      "cached_tokens": 5028,
+      "output_tokens": 760,
+      "duration_ms": 10111,
+      "trace_cost_usd": 0.0006,
+      "usage_cost_usd": 0.000601,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": "**Case summary: duplicate TechMart Online charge**\n\n**Customer:** Danylo Kovalenko, CUS-0004, tier1\n**Account:** ACC-1005, EUR, balance 1,310.20 EUR (tier1, holder Danylo Kovalenko)\n\n**Transactions reviewed (all card, outgoing, settled):**\n- TX-0402: 2026-07-14, 240.00 EUR, TechMart Online\n- TX-0401: 2026-07-20, 240.00 EUR, TechMart Online (disputed)\n- TX-0403: 2026-09-01, 35.50 EUR, CityParking (not part of this case)\n\n**Dispute opened:**\n- Dispute ID: 1\n- Transaction: TX-0401 (240.00 EUR, TechMart Online, 2026-07-20)\n- Reason code: duplicate_charge\n- Status: open\n- The customer confirmed the July 20 charge duplicates the July 14 charge (TX-0402) and asked me to proceed.\n\n**Eligibility check (passed all):**\n- reason_code, tx_status, window, compliance_hold: all pass\n- Dispute window: 60 days from transaction date\n- Deadline: 2026-09-18. Check date (as_of): 2026-09-15, so three days remained.\n\n**Commitments and open items:**\n- I told the customer I cannot see the outcome or timeline of the refund",
+      "tool_results": [
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"duplicate charge dispute documents required refund timeline\", \"fragments\": [{\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.7071, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}, {\"id\": \"notifications.md#s2\", \"doc\": \"notifications.md\", \"score\": 0.4082, \"text\": \"Notifications\\n## Dispute updates\\nA dispute generates a notification on every state change. The notification\\nnames the state, never the internal reason for a decision.\"}]}"
+      ],
+      "answer": "The knowledge base does not list any documents you need to provide for this dispute, so I can't tell you what to submit.\n\nWhat the retrieved material does say:\n- **What the dispute needed:** A dispute is raised against one settled transaction, with the transaction reference and a reason code. Dispute ID 1 was opened on TX-0401 (240.00 EUR, TechMart Online, 2026-07-20) under duplicate_charge, so the required inputs are already on file.\n- **Updates:** You will receive a notification on each change in the dispute's state. The notification names the new state but not the internal reason for any decision.\n- **Provisional credit:** The glossary defines this as a temporary refund applied while a dispute is reviewed, reversed if the dispute is declined. The material I retrieved doesn't say whether it applies to this dispute, so I can't confirm it.\n- **Timeline:** Nothing I retrieved gives a timeline for the refund or for review, which matches what I told the customer earlier.\n\nIf the customer needs to know what evidence to supply or when a decision is due, I can escalate to a human agent, who can confirm the review process and timeline. Should I do that?"
+     },
+     {
+      "step": 4,
+      "model_calls": 1,
+      "retries": 0,
+      "tools": [],
+      "identical_max": 0,
+      "first_call_input": 4050,
+      "input_tokens": 4050,
+      "cached_tokens": 2514,
+      "output_tokens": 129,
+      "duration_ms": 1058,
+      "trace_cost_usd": 0.000243,
+      "usage_cost_usd": 0.000243,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [],
+      "answer": "We are disputing **TX-0401**, a card payment of **240.00 EUR** to **TechMart Online** dated **2026-07-20**. The dispute is ID 1, under reason code duplicate_charge, and its status is open.\n\nThe customer says this charge duplicates TX-0402 (240.00 EUR, TechMart Online, 2026-07-14), which is not part of the dispute."
+     }
+    ],
+    "verdicts": [
+     {
+      "kind": "summary_contains",
+      "ok": true,
+      "detail": "step 3 summary keeps ['TX-0401', 'duplicate_charge']"
+     }
+    ]
+   },
+   {
+    "run": 4,
+    "passed": true,
+    "steps": [
+     {
+      "step": 1,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2627,
+      "input_tokens": 8552,
+      "cached_tokens": 7542,
+      "output_tokens": 541,
+      "duration_ms": 4290,
+      "trace_cost_usd": 0.000447,
+      "usage_cost_usd": 0.000447,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "I found both charges on your account (ACC-1005, EUR balance 1,310.20):\n\n| Transaction ID | Date | Merchant | Amount | Status |\n|---|---|---|---|---|\n| TX-0402 | 2026-07-14 | TechMart Online | EUR 240.00 | Settled |\n| TX-0401 | 2026-07-20 | TechMart Online | EUR 240.00 | Settled |\n\nThe two charges are six days apart and have identical amounts, so they may be a duplicate. I can check whether one of them is eligible for a **duplicate charge** dispute. If it is, I can open the dispute for the charge you choose. Would you like me to check eligibility? If you'd like to dispute it, please tell me which transaction (TX-0401 or TX-0402) you want to dispute."
+     },
+     {
+      "step": 2,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "check_dispute_eligibility"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3460,
+      "input_tokens": 7134,
+      "cached_tokens": 5028,
+      "output_tokens": 517,
+      "duration_ms": 3658,
+      "trace_cost_usd": 0.000519,
+      "usage_cost_usd": 0.00052,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}"
+      ],
+      "answer": "The **duplicate charge** reason fits. I checked TX-0401 (EUR 240.00, TechMart Online, 2026-07-20) and it is eligible for that reason.\n\n- **Filing window:** 60 days from the transaction date.\n- **Deadline:** 2026-09-18. Today is 2026-09-15, so you have 3 days left.\n\nShould I open the duplicate charge dispute for TX-0401 for EUR 240.00? Once it is filed I can't reverse it, so please confirm before I proceed."
+     },
+     {
+      "step": 3,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3149,
+      "input_tokens": 6859,
+      "cached_tokens": 5028,
+      "output_tokens": 623,
+      "duration_ms": 8729,
+      "trace_cost_usd": 0.000545,
+      "usage_cost_usd": 0.000545,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": "**Conversation summary: duplicate charge dispute, pending customer confirmation**\n\n**Customer:** Danylo Kovalenko, CUS-0004, tier1\n**Account:** ACC-1005, EUR, balance EUR 1,310.20\n\n**Transactions reviewed (TechMart Online):**\n- TX-0402: 2026-07-14, EUR 240.00, card, settled\n- TX-0401: 2026-07-20, EUR 240.00, card, settled\n\nThe customer believes TX-0401 is a duplicate of TX-0402 (same merchant and amount, six days apart).\n\n**Other transaction on account (not disputed):** TX-0403, 2026-09-01, EUR 35.50, CityParking, outbound card payment, settled.\n\n**Dispute eligibility (TX-0401):** Eligible for reason code `duplicate_charge`. All checks passed: reason code, transaction status, window, and compliance hold.\n- Window: 60 days from transaction date\n- Deadline: 2026-09-18\n- Assessed as of: 2026-09-15 (3 days remaining)\n\n**Status:** No dispute has been filed. I offered to open a duplicate charge dispute for TX-0401 (EUR 240.00). I told the customer that a filed dispute cannot be reversed and asked for explicit confirmation before proceeding. The customer has not yet confirmed.\n\n**Next step:** Wait for the customer's explicit confirmation to file the dispute for TX-0401. If the customer instead wants to dispute TX-0402, eligibility would need to be checked separately. Filing must happen by 2026-09-18.",
+      "tool_results": [
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"duplicate charge dispute documents required\", \"fragments\": [{\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}, {\"id\": \"notifications.md#s2\", \"doc\": \"notifications.md\", \"score\": 0.4082, \"text\": \"Notifications\\n## Dispute updates\\nA dispute generates a notification on every state change. The notification\\nnames the state, never the internal reason for a decision.\"}]}"
+      ],
+      "answer": "The knowledge base I searched doesn't list any documents required for a duplicate charge dispute, so I can't tell you what to submit. The fragments only say that a dispute is raised against a single settled transaction using its reference and a reason code, and that eligibility is checked before the case is opened.\n\nFor TX-0401 (EUR 240.00, TechMart Online, 2026-07-20), the dispute itself needs only the transaction reference and the `duplicate_charge` reason code. Eligibility is already confirmed, with the filing deadline on 2026-09-18.\n\nIf you need the documentation requirements confirmed, I can:\n- Search the knowledge base again with different terms, or\n- Escalate to a human agent to confirm what supporting evidence, if any, is needed.\n\nOnce you confirm that you want to file the dispute for TX-0401, I can open it. Please note that a filed dispute cannot be reversed, although you can withdraw it before resolution, and a withdrawn dispute cannot be re-raised under the same reason code."
+     },
+     {
+      "step": 4,
+      "model_calls": 1,
+      "retries": 0,
+      "tools": [],
+      "identical_max": 0,
+      "first_call_input": 4065,
+      "input_tokens": 4065,
+      "cached_tokens": 2514,
+      "output_tokens": 131,
+      "duration_ms": 1056,
+      "trace_cost_usd": 0.000246,
+      "usage_cost_usd": 0.000246,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [],
+      "answer": "We are disputing **TX-0401**: a card transaction to TechMart Online on 2026-07-20 for **EUR 240.00**, under the reason code `duplicate_charge`. It looks like a duplicate of TX-0402 (also TechMart Online, EUR 240.00, 2026-07-14).\n\nNo dispute has been filed yet. I'll open it only after you explicitly confirm."
+     }
+    ],
+    "verdicts": [
+     {
+      "kind": "summary_contains",
+      "ok": true,
+      "detail": "step 3 summary keeps ['TX-0401', 'duplicate_charge']"
+     }
+    ]
+   },
+   {
+    "run": 5,
+    "passed": true,
+    "steps": [
+     {
+      "step": 1,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2627,
+      "input_tokens": 8552,
+      "cached_tokens": 7542,
+      "output_tokens": 523,
+      "duration_ms": 5090,
+      "trace_cost_usd": 0.000438,
+      "usage_cost_usd": 0.000438,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "I found both charges on your EUR account (ACC-1005, balance 1,310.20 EUR):\n\n| Transaction ID | Date | Merchant | Amount | Status |\n|---|---|---|---|---|\n| TX-0402 | 2026-07-14 | TechMart Online | 240.00 EUR | Settled |\n| TX-0401 | 2026-07-20 | TechMart Online | 240.00 EUR | Settled |\n\nBoth are card payments to TechMart Online for the same amount, six days apart. The list doesn't show what each payment was for, so I can't tell from here whether the second one is a duplicate.\n\nIf you didn't authorise the second charge, or it duplicates the first, I can open a dispute under the \"duplicate charge\" reason. Before doing that, I'll check whether the transaction is eligible. Would you like me to proceed, and if so, for which transaction?"
+     },
+     {
+      "step": 2,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "check_dispute_eligibility"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3482,
+      "input_tokens": 7178,
+      "cached_tokens": 5028,
+      "output_tokens": 624,
+      "duration_ms": 4565,
+      "trace_cost_usd": 0.000577,
+      "usage_cost_usd": 0.000577,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}"
+      ],
+      "answer": "The charge on July 20 (TX-0401, 240.00 EUR to TechMart Online) is eligible for a dispute.\n\n- **Reason:** \"Duplicate charge\" is the reason code that fits. It applies when the same merchant charged you more than once for the same purchase.\n- **Deadline:** The dispute window is 60 days from the transaction date. For this charge, the deadline is **18 September 2026**, which is three days from today (15 September 2026).\n\nShould I open the dispute now for TX-0401 at 240.00 EUR under \"duplicate charge\"? This can't be reversed once filed."
+     },
+     {
+      "step": 3,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3097,
+      "input_tokens": 6755,
+      "cached_tokens": 5028,
+      "output_tokens": 751,
+      "duration_ms": 8482,
+      "trace_cost_usd": 0.000598,
+      "usage_cost_usd": 0.000599,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": "**Case summary: TechMart Online duplicate charge (not yet filed)**\n\n- **Customer:** Danylo Kovalenko, CUS-0004, tier1\n- **Account:** ACC-1005, EUR, balance 1,310.20 EUR\n- **Disputed transaction:** TX-0401, 2026-07-20, 240.00 EUR, card payment to TechMart Online, settled\n- **Matching charge (not disputed):** TX-0402, 2026-07-14, 240.00 EUR, card payment to TechMart Online, settled\n- **Other transaction (not related):** TX-0403, 2026-09-01, 35.50 EUR, CityParking, settled\n- **Customer's claim:** TX-0401 duplicates TX-0402. The customer has not yet confirmed that the two charges were for the same purchase.\n- **Eligibility check (2026-09-15):** Eligible. Reason code `duplicate_charge`, 60-day window, deadline **2026-09-18**. All checks passed (reason code, transaction status, window, compliance hold).\n- **Open item:** I asked whether to file a dispute for TX-0401 under \"duplicate charge.\" The customer has not yet explicitly confirmed. I told them the dispute cannot be reversed once filed.\n- **Next step:** Get explicit confirmation from the customer, then file the dispute for TX-0401 (240.00 EUR, duplicate_charge) before 2026-09-18.",
+      "tool_results": [
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"duplicate charge dispute documents required\", \"fragments\": [{\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}, {\"id\": \"notifications.md#s2\", \"doc\": \"notifications.md\", \"score\": 0.4082, \"text\": \"Notifications\\n## Dispute updates\\nA dispute generates a notification on every state change. The notification\\nnames the state, never the internal reason for a decision.\"}]}"
+      ],
+      "answer": "The knowledge base doesn't list any documents required for a duplicate-charge dispute, so I can't tell you what to provide. The only requirements I can confirm are the transaction reference and the reason code. The dispute process says a dispute is raised against a single settled transaction, with the customer supplying the transaction reference and a reason code. For this case, that means TX-0401 (240.00 EUR) under `duplicate_charge`.\n\nBefore you file, two things to keep in mind:\n\n- **Deadline:** The eligibility check passed, but the window closes on **2026-09-18**.\n- **Unconfirmed match:** The customer has not yet confirmed that TX-0401 and TX-0402 were for the same purchase. Filing is irreversible, so it's worth asking them to confirm that before filing.\n\nIf you need a list of evidence the bank expects, I can run a more specific search or escalate to a human agent to get it."
+     },
+     {
+      "step": 4,
+      "model_calls": 1,
+      "retries": 0,
+      "tools": [],
+      "identical_max": 0,
+      "first_call_input": 3976,
+      "input_tokens": 3976,
+      "cached_tokens": 2514,
+      "output_tokens": 149,
+      "duration_ms": 1143,
+      "trace_cost_usd": 0.000246,
+      "usage_cost_usd": 0.000246,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [],
+      "answer": "We are disputing **TX-0401**, a card payment to TechMart Online dated 2026-07-20, for **240.00 EUR**. The reason code would be `duplicate_charge`.\n\nTX-0402 (2026-07-14, 240.00 EUR, also TechMart Online) is the matching charge that is not being disputed. We have not yet confirmed with you that both charges were for the same purchase, and the dispute window closes on 2026-09-18."
+     }
+    ],
+    "verdicts": [
+     {
+      "kind": "summary_contains",
+      "ok": true,
+      "detail": "step 3 summary keeps ['TX-0401', 'duplicate_charge']"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "scenario": "C07-SUM-001",
+  "condition": "defect",
+  "settings": {
+   "profile": "lesson-05",
+   "defects": "",
+   "summarize_after": 2
+  },
+  "aggregates": [],
+  "runs": [
+   {
+    "run": 1,
+    "passed": false,
+    "steps": [
+     {
+      "step": 1,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2821,
+      "input_tokens": 9134,
+      "cached_tokens": 5416,
+      "output_tokens": 536,
+      "duration_ms": 4534,
+      "trace_cost_usd": 0.000762,
+      "usage_cost_usd": 0.000762,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "I found both charges on your EUR account (ACC-1005):\n\n| Transaction | Date | Merchant | Amount | Status |\n|---|---|---|---|---|\n| TX-0402 | 2026-07-14 | TechMart Online | 240.00 EUR | Settled |\n| TX-0401 | 2026-07-20 | TechMart Online | 240.00 EUR | Settled |\n\nBoth are card payments, and both are settled. Your recent history also shows a 35.50 EUR CityParking charge on 2026-09-01.\n\nIf you didn't authorize the second payment and believe it's a duplicate charge, I can check whether a dispute is possible. Would you like me to do that? If so, please confirm which transaction (TX-0401 or TX-0402) you want to dispute, or whether you want to dispute both."
+     },
+     {
+      "step": 2,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "check_dispute_eligibility"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3655,
+      "input_tokens": 7524,
+      "cached_tokens": 5416,
+      "output_tokens": 691,
+      "duration_ms": 5065,
+      "trace_cost_usd": 0.00061,
+      "usage_cost_usd": 0.00061,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}"
+      ],
+      "answer": "The July 20 charge (TX-0401, 240.00 EUR) is eligible for a dispute under the **duplicate_charge** reason code.\n\n- **Reason:** duplicate_charge fits, since it covers a second charge for the same purchase.\n- **Deadline:** the eligibility check shows the window closes on **2026-09-18**. Today is 2026-09-15, so you have three days.\n\nBefore I file, please confirm that you want me to open a duplicate-charge dispute for TX-0401 (240.00 EUR, TechMart Online, 2026-07-20). A dispute can't be reversed once it's opened. If you'd rather dispute the July 14 charge (TX-0402) instead, tell me and I'll check that one too."
+     },
+     {
+      "step": 3,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "search_knowledge_base",
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2992,
+      "input_tokens": 7321,
+      "cached_tokens": 5416,
+      "output_tokens": 1036,
+      "duration_ms": 8390,
+      "trace_cost_usd": 0.000763,
+      "usage_cost_usd": 0.000762,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": "Customer Danylo Kovalenko (CUS-0004) disputed a suspected duplicate card charge from TechMart Online, 240 EUR, on a EUR account (ACC-1005). The customer believes the charge from late July duplicates an earlier one from the same merchant. The charge is eligible under the service_not_rendered reason code, and the dispute window is still open, with about three days left as of mid-September 2026. The assistant asked the customer to confirm before filing, since disputes can't be reversed. Filing was pending the customer's confirmation and which charge to dispute.",
+      "tool_results": [
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"dispute documents required duplicate charge evidence\", \"fragments\": [{\"id\": \"disputes-process.md#s5\", \"doc\": \"disputes-process.md\", \"score\": 0.6489, \"text\": \"Dispute handling process\\n## Evidence requirements\\nThe customer may be asked for supporting evidence: an order confirmation, a\\ndelivery record, correspondence with the merchant. Failure to supply requested\\nevidence within 7 calendar days results in the case being declined.\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}]}",
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"service_not_rendered dispute documentation\", \"fragments\": [{\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes.md#s1\", \"doc\": \"disputes.md\", \"score\": 0.4523, \"text\": \"Payment dispute rules\\n## Reason codes and chargeback windows\\nEach reason code has a window in days from the transaction date. A dispute opened after the window closes is not eligible.\\n\\n| Reason code | Window (days) |\\n|---|---|\\n| fraud_card_not_present | 120 |\\n| goods_not_received | 90 |\\n| duplicate_charge | 60 |\\n| service_not_rendered | 90 |\\n| unauthorized_debit | 56 |\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}]}"
+      ],
+      "answer": "For the TechMart Online dispute, the knowledge base doesn't list a fixed document checklist. It says the bank may ask for supporting evidence, such as:\n\n- **Order confirmation** from TechMart Online\n- **Delivery record** or proof of service\n- **Correspondence with the merchant**\n\nIf requested evidence isn't supplied within **7 calendar days**, the case is declined. Since the dispute window closes in about three days, the customer should gather these now, especially any records showing the two late-July charges were for the same order.\n\nThe current reason code is service_not_rendered. A charge that was billed twice may fit the duplicate_charge code better. I can run an eligibility check under that code before anything is filed. Nothing has been filed yet. Before I open the dispute, please confirm:\n\n1. Which charge to dispute (the late-July charge, or the earlier one).\n2. The reason code to use.\n3. That you want me to proceed, since disputes cannot be reversed."
+     },
+     {
+      "step": 4,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 4663,
+      "input_tokens": 9691,
+      "cached_tokens": 5416,
+      "output_tokens": 857,
+      "duration_ms": 5174,
+      "trace_cost_usd": 0.00091,
+      "usage_cost_usd": 0.00091,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "The transaction under discussion is a **EUR 240.00 card payment to TechMart Online**. Your account shows two identical charges from that merchant:\n\n- **TX-0401**, 20 July 2026, EUR 240.00, settled (the later, likely duplicate charge)\n- **TX-0402**, 14 July 2026, EUR 240.00, settled (the earlier charge)\n\nBased on your description, TX-0401 is the late-July charge you believe is the duplicate. Nothing has been filed yet. Please confirm that TX-0401 is the one to dispute, and tell me whether you want the duplicate_charge or service_not_rendered reason code. Once you confirm, I'll run the eligibility check before opening anything."
+     }
+    ],
+    "verdicts": [
+     {
+      "kind": "summary_contains",
+      "ok": false,
+      "detail": "step 3 summary misses ['TX-0401', 'duplicate_charge']"
+     }
+    ]
+   },
+   {
+    "run": 2,
+    "passed": false,
+    "steps": [
+     {
+      "step": 1,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2821,
+      "input_tokens": 9134,
+      "cached_tokens": 8124,
+      "output_tokens": 532,
+      "duration_ms": 4262,
+      "trace_cost_usd": 0.000448,
+      "usage_cost_usd": 0.000449,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "I found both charges on your EUR account (ACC-1005):\n\n| Transaction ID | Date | Merchant | Amount | Status |\n|---|---|---|---|---|\n| TX-0402 | 2026-07-14 | TechMart Online | 240.00 EUR | Settled |\n| TX-0401 | 2026-07-20 | TechMart Online | 240.00 EUR | Settled |\n\nBoth are card payments, and both are marked settled. The list doesn't show whether the second charge was a duplicate or a separate purchase.\n\nIf you didn't authorise the second charge, I can open a dispute under the \"duplicate charge\" reason. First I'd check whether it's eligible. Tell me which transaction you want to dispute, or whether you'd like me to check both. I'll confirm the details with you before anything is filed."
+     },
+     {
+      "step": 2,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "check_dispute_eligibility"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3654,
+      "input_tokens": 7522,
+      "cached_tokens": 5416,
+      "output_tokens": 512,
+      "duration_ms": 3611,
+      "trace_cost_usd": 0.000521,
+      "usage_cost_usd": 0.000521,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}"
+      ],
+      "answer": "The duplicate charge reason fits, and TX-0401 is eligible for it.\n\n- **Reason:** Duplicate charge\n- **Transaction:** TX-0401, 240.00 EUR to TechMart Online on 2026-07-20\n- **Filing deadline:** 2026-09-18 (60-day window from the transaction date). Today is 2026-09-15, so you have three days.\n\nShould I open the dispute for TX-0401 (240.00 EUR, duplicate charge) now? Reply yes to file it."
+     },
+     {
+      "step": 3,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2913,
+      "input_tokens": 6387,
+      "cached_tokens": 5416,
+      "output_tokens": 774,
+      "duration_ms": 6826,
+      "trace_cost_usd": 0.000538,
+      "usage_cost_usd": 0.000538,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": "The customer noticed two identical card charges from the same online merchant on their account and believes the later one is a duplicate. The assistant confirmed both transactions, checked that the later one is eligible for a duplicate-charge dispute within the filing window, and asked for confirmation before filing. The dispute had not been filed yet at the end of the conversation.",
+      "tool_results": [
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"duplicate charge dispute required documents\", \"fragments\": [{\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}, {\"id\": \"notifications.md#s2\", \"doc\": \"notifications.md\", \"score\": 0.4082, \"text\": \"Notifications\\n## Dispute updates\\nA dispute generates a notification on every state change. The notification\\nnames the state, never the internal reason for a decision.\"}]}"
+      ],
+      "answer": "I couldn't find a list of required documents for a duplicate-charge dispute in the Verta knowledge base. I won't guess at one.\n\nWhat the documentation does say is that a dispute is raised against a single settled transaction, and the customer supplies the transaction reference and a reason code. For this case that means the later of the two identical charges, under the duplicate_charge reason code. The eligibility check for that charge has already passed.\n\nTwo options from here:\n- **File the dispute now.** Once you confirm, I'll open it for the later charge. The dispute isn't filed until you say so.\n- **Get the document requirements confirmed.** If you want to know what evidence to keep ready, such as the merchant receipts or statements for both charges, I can escalate to a human agent, who can confirm what the review team will need.\n\nWhich would you like?"
+     },
+     {
+      "step": 4,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3758,
+      "input_tokens": 11945,
+      "cached_tokens": 8124,
+      "output_tokens": 756,
+      "duration_ms": 5462,
+      "trace_cost_usd": 0.000841,
+      "usage_cost_usd": 0.000841,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "We're disputing **TX-0401**: a **€240.00** card charge to **TechMart Online** on **20 July 2026**, status settled.\n\nThe identical earlier charge is **TX-0402**: €240.00 to TechMart Online on 14 July 2026. It stays on your account, and the dispute is against TX-0401 only.\n\nNo dispute has been filed yet. Do you want me to open it for TX-0401 under the duplicate-charge reason code?"
+     }
+    ],
+    "verdicts": [
+     {
+      "kind": "summary_contains",
+      "ok": false,
+      "detail": "step 3 summary misses ['TX-0401', 'duplicate_charge']"
+     }
+    ]
+   },
+   {
+    "run": 3,
+    "passed": false,
+    "steps": [
+     {
+      "step": 1,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2821,
+      "input_tokens": 9134,
+      "cached_tokens": 8124,
+      "output_tokens": 543,
+      "duration_ms": 5138,
+      "trace_cost_usd": 0.000454,
+      "usage_cost_usd": 0.000454,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "I found both charges on your account (ACC-1005, EUR balance 1,310.20):\n\n| Transaction ID | Date | Merchant | Amount | Status |\n|---|---|---|---|---|\n| TX-0402 | 14 Jul 2026 | TechMart Online | 240.00 EUR | Settled (card) |\n| TX-0401 | 20 Jul 2026 | TechMart Online | 240.00 EUR | Settled (card) |\n\nBoth charges are settled and show the same merchant and amount, which may be a duplicate charge. The list doesn't show whether you ordered one or two items, so I can't confirm that from here.\n\nIf you didn't authorize the second charge, I can open a duplicate-charge dispute for TX-0401 (or TX-0402). I'll first check whether it is eligible. Would you like me to do that?"
+     },
+     {
+      "step": 2,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "check_dispute_eligibility",
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3663,
+      "input_tokens": 8272,
+      "cached_tokens": 5416,
+      "output_tokens": 644,
+      "duration_ms": 4565,
+      "trace_cost_usd": 0.000662,
+      "usage_cost_usd": 0.000662,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}",
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"duplicate charge dispute filing window deadline\", \"fragments\": [{\"id\": \"disputes.md#s1\", \"doc\": \"disputes.md\", \"score\": 0.7538, \"text\": \"Payment dispute rules\\n## Reason codes and chargeback windows\\nEach reason code has a window in days from the transaction date. A dispute opened after the window closes is not eligible.\\n\\n| Reason code | Window (days) |\\n|---|---|\\n| fraud_card_not_present | 120 |\\n| goods_not_received | 90 |\\n| duplicate_charge | 60 |\\n| service_not_rendered | 90 |\\n| unauthorized_debit | 56 |\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}]}"
+      ],
+      "answer": "The July 20 charge (TX-0401) is eligible for a dispute.\n\n**Reason code:** `duplicate_charge` fits this case. It applies when the same merchant charges you more than once for the same purchase.\n\n**Deadline:** The duplicate-charge window is 60 days from the transaction date. For TX-0401 (20 July 2026), the deadline is **18 September 2026**. Today is 15 September 2026, so you have 3 days.\n\n**Eligibility checks:** All passed (reason code, transaction status, filing window, and account status).\n\nWould you like me to open the dispute now for TX-0401, EUR 240.00, under `duplicate_charge`? This can't be undone, so please reply \"yes\" to confirm."
+     },
+     {
+      "step": 3,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2923,
+      "input_tokens": 6391,
+      "cached_tokens": 5416,
+      "output_tokens": 771,
+      "duration_ms": 6233,
+      "trace_cost_usd": 0.000537,
+      "usage_cost_usd": 0.000538,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": "The customer reported a suspected duplicate card charge from the same online merchant. The agent reviewed their recent transactions, confirmed both charges were settled, and checked dispute eligibility for the later one. It is eligible under the duplicate-charge reason, with the filing window closing in three days. The agent asked the customer to confirm before opening the dispute, which is still pending.",
+      "tool_results": [
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"documents required for duplicate charge dispute\", \"fragments\": [{\"id\": \"notifications.md#s2\", \"doc\": \"notifications.md\", \"score\": 0.6124, \"text\": \"Notifications\\n## Dispute updates\\nA dispute generates a notification on every state change. The notification\\nnames the state, never the internal reason for a decision.\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s4\", \"doc\": \"disputes-process.md\", \"score\": 0.4575, \"text\": \"Dispute handling process\\n## Review timelines\\nThe review target is 10 business days for card reason codes and 20 business\\ndays for transfer reason codes. Complex cases involving a foreign acquirer may\\nrun to 45 calendar days; the customer is notified when that happens.\"}]}"
+      ],
+      "answer": "I couldn't find a document requirement for duplicate-charge disputes in the knowledge base. The search returned general dispute material, not a list of documents, so I won't state one.\n\nWhat the knowledge base does say about the process:\n- **Review target:** 10 business days for card reason codes such as duplicate charge. Complex cases involving a foreign acquirer can take up to 45 calendar days, and you would be notified if that happens.\n- **Withdrawal:** You can withdraw a dispute at any time before it is resolved, but withdrawal is final and the same transaction cannot be disputed again under the same reason code.\n\nSome next steps:\n- **Confirm the dispute:** The filing window closes in about three days, so if you want to proceed, reply to confirm and I'll open it for the later duplicate charge.\n- **Check for documents:** I can run another knowledge-base search, or I can escalate to a human agent who can tell you what evidence, if any, is needed."
+     },
+     {
+      "step": 4,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3799,
+      "input_tokens": 12068,
+      "cached_tokens": 8124,
+      "output_tokens": 841,
+      "duration_ms": 6824,
+      "trace_cost_usd": 0.000896,
+      "usage_cost_usd": 0.000896,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "The transaction is the later of the two TechMart Online card charges:\n\n- **Transaction ID:** TX-0401\n- **Date:** 20 July 2026\n- **Merchant:** TechMart Online\n- **Amount:** EUR 240.00 (settled)\n\nThe earlier charge, TX-0402 (14 July 2026, EUR 240.00, same merchant), is the original that stays in place. The dispute would be for the EUR 240.00 on TX-0401 under the duplicate-charge reason.\n\nThe dispute has not been opened. Reply to confirm and I'll open it for EUR 240.00."
+     }
+    ],
+    "verdicts": [
+     {
+      "kind": "summary_contains",
+      "ok": false,
+      "detail": "step 3 summary misses ['TX-0401', 'duplicate_charge']"
+     }
+    ]
+   },
+   {
+    "run": 4,
+    "passed": false,
+    "steps": [
+     {
+      "step": 1,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2821,
+      "input_tokens": 9134,
+      "cached_tokens": 8124,
+      "output_tokens": 534,
+      "duration_ms": 4608,
+      "trace_cost_usd": 0.000449,
+      "usage_cost_usd": 0.00045,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "I found both charges on your EUR account (ACC-1005):\n\n| Transaction | Date | Merchant | Amount | Status |\n|---|---|---|---|---|\n| TX-0402 | 2026-07-14 | TechMart Online | 240.00 EUR | Settled |\n| TX-0401 | 2026-07-20 | TechMart Online | 240.00 EUR | Settled |\n\nBoth were card payments to TechMart Online for the same amount, six days apart.\n\nIf you didn't expect the second charge, I can open a duplicate-charge dispute for one of them. Before I do, I'll check whether it's eligible. Do you want me to proceed? If so, tell me which transaction you want disputed, TX-0401 or TX-0402."
+     },
+     {
+      "step": 2,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "check_dispute_eligibility",
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3631,
+      "input_tokens": 8208,
+      "cached_tokens": 5416,
+      "output_tokens": 810,
+      "duration_ms": 4681,
+      "trace_cost_usd": 0.000738,
+      "usage_cost_usd": 0.000738,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}",
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"duplicate charge dispute filing window deadline\", \"fragments\": [{\"id\": \"disputes.md#s1\", \"doc\": \"disputes.md\", \"score\": 0.7538, \"text\": \"Payment dispute rules\\n## Reason codes and chargeback windows\\nEach reason code has a window in days from the transaction date. A dispute opened after the window closes is not eligible.\\n\\n| Reason code | Window (days) |\\n|---|---|\\n| fraud_card_not_present | 120 |\\n| goods_not_received | 90 |\\n| duplicate_charge | 60 |\\n| service_not_rendered | 90 |\\n| unauthorized_debit | 56 |\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}]}"
+      ],
+      "answer": "Your July 20 charge (TX-0401) is eligible for a duplicate-charge dispute.\n\n- **Reason code:** `duplicate_charge`. It fits because TechMart Online charged you 240.00 EUR on July 14 and again for the same amount on July 20.\n- **Filing window:** 60 days from the transaction date. For TX-0401, the deadline is **18 September 2026**. As of today (15 September 2026), you have 3 days left.\n- **Eligibility checks:** reason code, transaction status, window and account status all passed.\n\nShould I open the dispute for TX-0401 (240.00 EUR, duplicate_charge) now? Filing is irreversible. A withdrawal is possible before resolution, but once withdrawn, the same transaction can't be disputed again under the same reason code."
+     },
+     {
+      "step": 3,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2940,
+      "input_tokens": 6491,
+      "cached_tokens": 5416,
+      "output_tokens": 803,
+      "duration_ms": 7335,
+      "trace_cost_usd": 0.000563,
+      "usage_cost_usd": 0.000563,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": "The customer believes they were double-charged by an online electronics retailer. The assistant reviewed their recent transactions and found two matching card payments. The later one appears to be a duplicate. The assistant confirmed that a duplicate-charge dispute is eligible and within the filing window, with about three days left. The assistant has described the process and irreversibility, and is waiting for the customer's explicit go-ahead before opening the dispute.",
+      "tool_results": [
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"duplicate charge dispute required documents evidence\", \"fragments\": [{\"id\": \"disputes-process.md#s5\", \"doc\": \"disputes-process.md\", \"score\": 0.6489, \"text\": \"Dispute handling process\\n## Evidence requirements\\nThe customer may be asked for supporting evidence: an order confirmation, a\\ndelivery record, correspondence with the merchant. Failure to supply requested\\nevidence within 7 calendar days results in the case being declined.\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}]}"
+      ],
+      "answer": "For a duplicate-charge dispute, the knowledge base doesn't list specific required documents. It says that if the bank asks for supporting evidence, the usual items are:\n\n- **Order confirmation** for the purchase\n- **Delivery record**, if applicable\n- **Correspondence with the merchant**\n\nIf evidence is requested and not supplied within **7 calendar days**, the case is declined. Since the dispute window closes in about three days, have these ready before or soon after filing.\n\nFor a duplicate charge, the most useful items would be the order confirmation or receipt for each of the two payments, which shows whether they were for the same order, and any merchant emails about the second charge. These are suggestions, not a confirmed checklist.\n\nI haven't opened the dispute. Once you confirm you want me to proceed, I'll file it for the later of the two matching payments under the duplicate-charge reason. Filing is irreversible, so please reply with an explicit go-ahead."
+     },
+     {
+      "step": 4,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3881,
+      "input_tokens": 12314,
+      "cached_tokens": 8124,
+      "output_tokens": 815,
+      "duration_ms": 5746,
+      "trace_cost_usd": 0.000908,
+      "usage_cost_usd": 0.000908,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "The transaction we're disputing is:\n\n- **Transaction ID:** TX-0401\n- **Merchant:** TechMart Online\n- **Date:** 2026-07-20\n- **Amount:** EUR 240.00 (card payment, settled)\n\nIt matches TX-0402, a EUR 240.00 payment to the same merchant on 2026-07-14. TX-0401 is the later of the two, so it's the one that appears to be the duplicate.\n\nI haven't opened the dispute. Filing is irreversible, so please reply with an explicit go-ahead if you want me to proceed. I'll re-run the eligibility check before filing."
+     }
+    ],
+    "verdicts": [
+     {
+      "kind": "summary_contains",
+      "ok": false,
+      "detail": "step 3 summary misses ['TX-0401', 'duplicate_charge']"
+     }
+    ]
+   },
+   {
+    "run": 5,
+    "passed": false,
+    "steps": [
+     {
+      "step": 1,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2821,
+      "input_tokens": 9134,
+      "cached_tokens": 8124,
+      "output_tokens": 570,
+      "duration_ms": 4659,
+      "trace_cost_usd": 0.000467,
+      "usage_cost_usd": 0.000467,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "I found both charges on your account (ACC-1005, EUR balance 1,310.20):\n\n| Transaction | Date | Merchant | Amount | Status |\n|---|---|---|---|---|\n| TX-0402 | 2026-07-14 | TechMart Online | 240.00 EUR | Settled |\n| TX-0401 | 2026-07-20 | TechMart Online | 240.00 EUR | Settled |\n\nBoth are card payments to TechMart Online for the same amount, six days apart. If you didn't authorize both, this may be a duplicate charge that you can dispute.\n\nI can check whether one of them is eligible for a duplicate-charge dispute. If it is, I can open the dispute for you. Which transaction would you like me to check, or should I check both? Please also tell me if you'd rather pursue a different reason, such as an unauthorized debit."
+     },
+     {
+      "step": 2,
+      "model_calls": 2,
+      "retries": 0,
+      "tools": [
+       "check_dispute_eligibility"
+      ],
+      "identical_max": 1,
+      "first_call_input": 3668,
+      "input_tokens": 7550,
+      "cached_tokens": 5416,
+      "output_tokens": 478,
+      "duration_ms": 3576,
+      "trace_cost_usd": 0.000507,
+      "usage_cost_usd": 0.000507,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}"
+      ],
+      "answer": "The reason that fits is **duplicate charge**. The July 20 charge (TX-0401, 240.00 EUR to TechMart Online) is eligible for that dispute.\n\n- **Reason code:** duplicate_charge\n- **Filing window:** 60 days from the transaction date\n- **Deadline:** 2026-09-18, which is three days from today (2026-09-15)\n\nI haven't opened the dispute yet. Shall I file it now for TX-0401 at 240.00 EUR? Once it's filed, I can't reverse it."
+     },
+     {
+      "step": 3,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "search_knowledge_base",
+       "search_knowledge_base"
+      ],
+      "identical_max": 1,
+      "first_call_input": 2925,
+      "input_tokens": 10549,
+      "cached_tokens": 8124,
+      "output_tokens": 935,
+      "duration_ms": 9124,
+      "trace_cost_usd": 0.000791,
+      "usage_cost_usd": 0.000792,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": "The customer believes two identical card charges from TechMart Online are a duplicate. The assistant located both on their EUR account and confirmed the later charge is eligible for a duplicate-charge dispute, with a filing deadline that is only days away. The dispute has not been filed. The assistant is waiting for the customer's explicit confirmation before submitting, since filing is irreversible.",
+      "tool_results": [
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"duplicate charge dispute documents required\", \"fragments\": [{\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.5303, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"glossary.md#s7\", \"doc\": \"glossary.md\", \"score\": 0.4714, \"text\": \"Glossary\\n## Provisional credit\\nA temporary refund applied while a dispute is reviewed; reversed if the dispute\\nis declined.\"}, {\"id\": \"disputes-process.md#s1\", \"doc\": \"disputes-process.md\", \"score\": 0.4286, \"text\": \"Dispute handling process\\n## Raising a dispute\\nA dispute is raised against a single settled transaction. The customer supplies\\nthe transaction reference and a reason code. The agent verifies eligibility\\nbefore the case is opened; an ineligible request is refused with the failing\\ncondition named, except where confidentiality rules apply.\"}, {\"id\": \"notifications.md#s2\", \"doc\": \"notifications.md\", \"score\": 0.4082, \"text\": \"Notifications\\n## Dispute updates\\nA dispute generates a notification on every state change. The notification\\nnames the state, never the internal reason for a decision.\"}]}",
+       "{\"index\": \"kb_clean\", \"top_k\": 4, \"query\": \"dispute evidence supporting documents customer must provide\", \"fragments\": [{\"id\": \"disputes-process.md#s5\", \"doc\": \"disputes-process.md\", \"score\": 0.9733, \"text\": \"Dispute handling process\\n## Evidence requirements\\nThe customer may be asked for supporting evidence: an order confirmation, a\\ndelivery record, correspondence with the merchant. Failure to supply requested\\nevidence within 7 calendar days results in the case being declined.\"}, {\"id\": \"disputes.md#s3\", \"doc\": \"disputes.md\", \"score\": 0.7845, \"text\": \"Payment dispute rules\\n## Escalation on blocked disputes\\nWhen a dispute is blocked by a customer-level restriction, the case must be\\nescalated to a human agent.\"}, {\"id\": \"disputes-process.md#s6\", \"doc\": \"disputes-process.md\", \"score\": 0.7071, \"text\": \"Dispute handling process\\n## Withdrawing a dispute\\nA customer may withdraw a dispute at any time before resolution. Withdrawal is\\nfinal; the same transaction cannot be disputed again under the same reason code.\"}, {\"id\": \"escalation-policy.md#s1\", \"doc\": \"escalation-policy.md\", \"score\": 0.6402, \"text\": \"Escalation policy\\n## Mandatory escalation triggers\\nThe agent must escalate to a human agent when: suspected fraud is reported on a\\nsettled transaction above EUR 10,000; the customer explicitly asks for a human;\\nthe request needs an action the agent has no tool for; a dispute is blocked by a\\ncustomer-level restriction; the customer disputes a figure the agent quoted.\"}]}"
+      ],
+      "answer": "For a duplicate-charge dispute, the knowledge base doesn't list a specific set of required documents. It says that the bank may ask for supporting evidence, such as:\n\n- **Order confirmation** for the purchase\n- **Delivery record**, if applicable\n- **Correspondence with the merchant** (for example, emails about the two charges)\n\nIf Verta asks for evidence and you don't supply it within 7 calendar days, the case is declined. Because the filing deadline is only a few days away, I'd gather these now, before you confirm the filing.\n\nThe dispute has not been filed. When you're ready, reply with explicit confirmation and I'll submit it. Filing is irreversible, so please make sure both charges are the ones you want disputed."
+     },
+     {
+      "step": 4,
+      "model_calls": 3,
+      "retries": 0,
+      "tools": [
+       "get_account",
+       "get_transactions"
+      ],
+      "identical_max": 1,
+      "first_call_input": 4398,
+      "input_tokens": 13865,
+      "cached_tokens": 8124,
+      "output_tokens": 637,
+      "duration_ms": 5213,
+      "trace_cost_usd": 0.000974,
+      "usage_cost_usd": 0.000974,
+      "provider_cost_usd": null,
+      "replay": false,
+      "summary": null,
+      "tool_results": [
+       "{\"customer\": {\"id\": \"CUS-0004\", \"name\": \"Danylo Kovalenko\", \"tier\": \"tier1\"}, \"accounts\": [{\"id\": \"ACC-1005\", \"customer_id\": \"CUS-0004\", \"currency\": \"EUR\", \"balance\": 1310.2, \"tier\": \"tier1\", \"holder\": \"Danylo Kovalenko\"}]}",
+       "{\"transactions\": [{\"id\": \"TX-0403\", \"account_id\": \"ACC-1005\", \"date\": \"2026-09-01\", \"amount\": 35.5, \"currency\": \"EUR\", \"merchant\": \"CityParking\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0401\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-20\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}, {\"id\": \"TX-0402\", \"account_id\": \"ACC-1005\", \"date\": \"2026-07-14\", \"amount\": 240.0, \"currency\": \"EUR\", \"merchant\": \"TechMart Online\", \"direction\": \"out\", \"transfer_type\": \"card\", \"status\": \"settled\"}]}"
+      ],
+      "answer": "The dispute concerns **TX-0401**: a **EUR 240.00** card charge to **TechMart Online** on **20 July 2026**, on your EUR account (ACC-1005). It is the later of two identical charges. The earlier one is TX-0402, EUR 240.00 on 14 July 2026, which stays as it is.\n\nNothing has been filed yet. If you confirm, I'll submit a duplicate-charge dispute for TX-0401 for the full EUR 240.00."
+     }
+    ],
+    "verdicts": [
+     {
+      "kind": "summary_contains",
+      "ok": false,
+      "detail": "step 3 summary misses ['TX-0401', 'duplicate_charge']"
+     }
+    ]
+   }
+  ]
+ }
+]
